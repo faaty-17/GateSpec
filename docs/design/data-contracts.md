@@ -90,7 +90,7 @@ It is the main output contract returned by the application layer.
 | `project_name` | String | Yes | Name of the analyzed project. |
 | `started_at` | Datetime | Yes | Date and time when the analysis started. |
 | `completed_at` | Datetime or None | No | Date and time when the analysis completed. |
-| `scanner_results` | List[ScannerResult] | Yes | Results of the scanner executions. |
+| `scanner_results` | List[ScanResult] | Yes | Results of the scanner executions. |
 | `findings` | List[Finding] | Yes | Normalized security findings. |
 | `policy_evaluations` | List[PolicyEvaluation] | Yes | Results of policy evaluations. |
 | `decision` | DecisionResult | Yes | Final analysis decision. |
@@ -129,3 +129,59 @@ the final analysis outcome is PASS, FAIL, or ERROR.
 - **Policy Engine:** produces policy evaluations.
 - **Decision Engine:** produces the final decision.
 - **Reporting components:** consume AnalysisResult to generate reports.
+
+## 5. ScanResult
+
+### Purpose
+
+The `ScanResult` contract represents the execution result of a security
+scanner. It provides a normalized structure independently of the scanner
+implementation or its output format.
+
+### Fields
+
+| Field | Type | Description |
+|---|---|---|
+| scanner | String | Scanner identifier |
+| status | Enum | Scanner execution status |
+| findings | List of Finding | Normalized findings |
+| exit_code | Integer or null | External process exit code, when available |
+| duration_ms | Integer | Execution duration in milliseconds |
+| error_message | String or null | Execution error description |
+| metadata | Object | Additional execution information |
+
+### Execution statuses
+
+The status must be one of the following values:
+
+- `SUCCESS`: Scanner execution completed and results were collected.
+  Findings may be empty or non-empty.
+- `FAILED`: Scanner execution failed.
+- `TIMEOUT`: Scanner execution exceeded its configured timeout.
+- `PARTIAL`: Scanner execution produced incomplete or unreliable results.
+- `SKIPPED`: Scanner was not executed because it was not applicable.
+
+### Validation rules
+
+1. `findings` must always be a list, even when no findings are available.
+2. An empty findings list must not be used to represent a failed execution.
+3. `exit_code` must be null when no external process exit code is available.
+4. `duration_ms` must be non-negative.
+5. `error_message` must be null when no execution error occurred.
+6. `metadata` may contain supplementary execution information but must not
+   expose secrets or uncontrolled amounts of raw scanner output.
+7. `SUCCESS` describes successful scanner execution, not the security
+   approval of the analyzed project.
+8. A `SKIPPED` result does not automatically indicate an analysis error.
+   Its expectedness must be evaluated by the orchestrator and decision logic.
+
+### Responsibility boundaries
+
+- Scanner adapters produce `ScanResult` objects.
+- The orchestrator collects and coordinates scanner results.
+- The normalization layer provides standardized `Finding` objects.
+- The Policy Engine evaluates findings against configured policies.
+- The Decision Engine determines the final analysis decision.
+
+`ScanResult` must not contain policy evaluations or the final analysis
+decision. These responsibilities belong to separate components.
