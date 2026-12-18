@@ -1,4 +1,4 @@
-à# Data Contracts Design
+# Data Contracts Design
 
 ## 1. Purpose
 
@@ -159,7 +159,9 @@ The status must be one of the following values:
 - `FAILED`: Scanner execution failed.
 - `TIMEOUT`: Scanner execution exceeded its configured timeout.
 - `PARTIAL`: Scanner execution produced incomplete or unreliable results.
-- `SKIPPED`: Scanner was not executed because it was not applicable.
+- `SKIPPED`: Scanner execution was intentionally or unexpectedly
+  omitted. Applicability and execution requirements are determined
+  separately by the Scan Orchestrator.
 
 ### Validation rules
 
@@ -173,7 +175,11 @@ The status must be one of the following values:
 7. `SUCCESS` describes successful scanner execution, not the security
    approval of the analyzed project.
 8. A `SKIPPED` result does not automatically indicate an analysis error.
-   Its expectedness must be evaluated by the orchestrator and decision logic.
+   The Scan Orchestrator must provide the applicability and execution
+   requirement context needed by the Decision Engine.
+9. A non-applicable scanner may be skipped without causing an analysis error.
+10. A required and applicable scanner that is unexpectedly skipped
+    must cause an ERROR decision.
 
 ### Responsibility boundaries
 
