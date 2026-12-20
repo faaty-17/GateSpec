@@ -74,7 +74,7 @@ The Policy Engine evaluates each enabled policy against normalized findings.
 
 Evaluation follows these principles:
 
-1. Disabled policies are ignored.
+1. Disabled policies are excluded from policy evaluation and enforcement. Their status must be recorded as `SKIPPED` in the evaluation results for traceability.
 2. A policy is evaluated only against compatible finding categories.
 3. If severity is specified, it must match the finding severity.
 4. If all configured conditions match, the policy is considered violated.
